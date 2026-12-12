@@ -267,6 +267,8 @@ h2.rv.in .w>i{transform:none}
 .fqx .txt .btn{white-space:nowrap;min-height:46px;padding:0 22px 0 18px;gap:10px;font-size:14.5px;border-radius:999px;box-shadow:0 12px 24px -16px rgba(15,26,46,.55)}
 .fqx .txt .btn svg{width:18px;height:18px;flex:none}
 .hint svg{width:34px;height:34px;flex:none;padding:8px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--acc)}
+/* the phone enters from the side (translateX/rotate): clip it so it never widens the page on phones */
+#preguntas{overflow-x:hidden;overflow-x:clip}
 .ph-wrap{display:grid;place-items:center;perspective:1800px;min-height:520px}
 .pt{transition:transform .8s var(--ease);transform-style:preserve-3d}
 .pf{animation:pfloat 7s ease-in-out infinite;transform-style:preserve-3d}
@@ -371,7 +373,7 @@ h2.rv.in .w>i{transform:none}
 .duo.narrow.open .dev.a,.duo.narrow.open .dev.b{padding:3px}
 @media(max-width:1180px){.fqx{grid-template-columns:minmax(0,1fr)}.fqx .txt{max-width:620px;margin:0 auto;text-align:center}.fqx .intro,.hint{margin-left:auto;margin-right:auto}.hint{justify-content:center}}
 @media(max-width:360px){.fqx .txt .btn{font-size:13.5px;padding:0 16px 0 14px}}
-@media(max-width:640px){.ph-wrap{min-height:0}}
+@media(max-width:640px){.ph-wrap{min-height:0}.js .duo:not(.up){transform:translateX(40px) rotateY(-24deg) scale(.92)}}
 details{border-bottom:1px solid var(--line)}
 details:first-child{border-top:1px solid var(--line)}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:600 17px "Montserrat",sans-serif;transition:color .25s}
