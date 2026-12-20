@@ -770,7 +770,7 @@ footer{background:#0b1424;color:#9aa5b8}
         <button class="btn solid" type="submit">Enviar solicitud</button>
       </div>
       <small class="err" id="ok-err">Debe aceptar el uso de sus datos para continuar.</small>
-      <input class="trampa" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input class="trampa" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="ok" id="ok" role="status"></div>
     </form>
   </div>
@@ -1197,7 +1197,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeAll
 
 /* contact form */
 const MAIL = 'cenitsoftdev@gmail.com';
-const ENVIO = `https://formsubmit.co/ajax/${MAIL}`;      // recibe la solicitud y la manda a MAIL
+const ENVIO = 'https://api.web3forms.com/submit', CLAVE = 'da538672-0397-4bb6-90af-172b0b7e023b';      // Web3Forms manda la solicitud al correo de la empresa; la clave es publica
 const form = document.getElementById('form'), ok = document.getElementById('ok');
 const msg = document.getElementById('f-msg'), cnt = document.getElementById('cnt');
 msg.addEventListener('input', () => cnt.textContent = `${msg.value.length}/1500`);
@@ -1236,18 +1236,21 @@ form.addEventListener('submit', async e => {
   };
   ok.classList.remove('show');
   boton.disabled = true; boton.textContent = 'Enviando…';
-  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 20000);
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 30000);
+  const espera = setTimeout(() => avisar('Enviando su solicitud', 'Puede tardar unos segundos. No cierre esta página.'), 5000);
   try {
     const res = await fetch(ENVIO, {
       method: 'POST', signal: corte.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        _subject: 'Solicitud de propuesta: ' + picked.join(', '), _template: 'table', _honey: form.elements._honey.value,
-        Nombre: v('name'), email: v('email'), Empresa: v('company') || '-', 'Teléfono': v('phone') || '-',
+        access_key: CLAVE, subject: 'Solicitud de propuesta: ' + picked.join(', '), from_name: 'Sitio web CÉNIT', replyto: v('email'),
+        botcheck: !!form.elements.botcheck.value,
+        Nombre: v('name'), Correo: v('email'), Empresa: v('company') || '-', 'Teléfono': v('phone') || '-',
         Servicios: picked.join(', '), Plazo: when.values()[0] || '-', 'Descripción': v('message')
       })
     });
     const r = await res.json();
+    clearTimeout(espera);
     if (!res.ok || String(r.success) !== 'true') throw new Error(r.message || res.status);
     avisar('Solicitud enviada', `Gracias, ${v('name')}. Le responderemos a ${v('email')}.`);
     ['name', 'email', 'company', 'phone', 'message'].forEach(k => form.elements[k].value = '');
@@ -1255,11 +1258,11 @@ form.addEventListener('submit', async e => {
   } catch (err) {
     /* no se pudo enviar: los datos se quedan en el formulario y se ofrece el correo */
     console.warn('Formulario:', err.message);
-    avisar('No pudimos enviar su solicitud', 'Sus datos siguen aquí. Inténtelo de nuevo o ', true);
+    avisar(err.name === 'AbortError' ? 'No pudimos confirmar el envío' : 'No pudimos enviar su solicitud', 'Sus datos siguen aquí. Inténtelo de nuevo o ', true);
     const a = document.createElement('a'); a.href = href; a.textContent = 'envíela desde su correo';
     ok.append(a, '.');
   } finally {
-    clearTimeout(reloj); boton.disabled = false; boton.textContent = 'Enviar solicitud';
+    clearTimeout(reloj); clearTimeout(espera); boton.disabled = false; boton.textContent = 'Enviar solicitud';
   }
 });
 }
