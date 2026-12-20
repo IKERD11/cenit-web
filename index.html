@@ -468,6 +468,9 @@ textarea{resize:vertical;min-height:96px;line-height:1.5;display:block}
 .chk input{width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--navy);flex:none}
 .foot .btn{min-height:46px;padding:0 26px}
 .ok{display:none;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:12px 14px;font-size:14px}
+.trampa{display:none}
+.foot .btn[disabled]{opacity:.65;cursor:progress}
+.ok.mal{border-color:#b3261e}
 .ok.show{display:block;animation:up .5s var(--ease)}
 .ok b{display:block;margin-bottom:2px}
 .ok a{color:var(--acc);font-weight:600}
@@ -767,6 +770,7 @@ footer{background:#0b1424;color:#9aa5b8}
         <button class="btn solid" type="submit">Enviar solicitud</button>
       </div>
       <small class="err" id="ok-err">Debe aceptar el uso de sus datos para continuar.</small>
+      <input class="trampa" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="ok" id="ok" role="status"></div>
     </form>
   </div>
@@ -1193,6 +1197,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeAll
 
 /* contact form */
 const MAIL = 'cenitsoftdev@gmail.com';
+const ENVIO = `https://formsubmit.co/ajax/${MAIL}`;      // recibe la solicitud y la manda a MAIL
 const form = document.getElementById('form'), ok = document.getElementById('ok');
 const msg = document.getElementById('f-msg'), cnt = document.getElementById('cnt');
 msg.addEventListener('input', () => cnt.textContent = `${msg.value.length}/1500`);
@@ -1211,8 +1216,10 @@ req.forEach(el => el.addEventListener('input', () => { if (el.classList.contains
 svc.addEventListener('change', () => { svc.classList.remove('bad'); svcErr.classList.remove('on'); });
 const consent = document.getElementById('f-ok');
 consent.addEventListener('change', () => okErr.classList.toggle('on', !consent.checked));
-form.addEventListener('submit', e => {
+const boton = form.querySelector('[type=submit]');
+form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (boton.disabled) return;
   let good = req.map(check).every(Boolean);
   const picked = svc.values();
   svc.classList.toggle('bad', !picked.length); svcErr.classList.toggle('on', !picked.length);
@@ -1222,13 +1229,38 @@ form.addEventListener('submit', e => {
   const v = k => form.elements[k].value.trim();
   const body = [`Nombre: ${v('name')}`, `Empresa: ${v('company') || '-'}`, `Correo: ${v('email')}`, `Teléfono: ${v('phone') || '-'}`, `Servicios: ${picked.join(', ')}`, `Plazo: ${when.values()[0] || '-'}`, '', v('message')].join('\n');
   const href = `mailto:${MAIL}?subject=${encodeURIComponent('Solicitud de propuesta: ' + picked.join(', '))}&body=${encodeURIComponent(body)}`;
-  ok.replaceChildren();
-  const t = document.createElement('b'); t.textContent = 'Solicitud preparada';
-  const p = document.createElement('span'); p.textContent = 'Se abrirá su programa de correo para enviarla. Si no se abre, ';
-  const a = document.createElement('a'); a.href = href; a.textContent = 'haga clic aquí';
-  ok.append(t, p, a, document.createTextNode(` o escríbanos a ${MAIL}.`));
-  ok.classList.add('show');
-  try { location.href = href; } catch (_) {}
+  const avisar = (titulo, texto, mal) => {
+    const t = document.createElement('b'), p = document.createElement('span');
+    t.textContent = titulo; p.textContent = texto;
+    ok.replaceChildren(t, p); ok.classList.toggle('mal', !!mal); ok.classList.add('show');
+  };
+  ok.classList.remove('show');
+  boton.disabled = true; boton.textContent = 'Enviando…';
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 20000);
+  try {
+    const res = await fetch(ENVIO, {
+      method: 'POST', signal: corte.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: 'Solicitud de propuesta: ' + picked.join(', '), _template: 'table', _honey: form.elements._honey.value,
+        Nombre: v('name'), email: v('email'), Empresa: v('company') || '-', 'Teléfono': v('phone') || '-',
+        Servicios: picked.join(', '), Plazo: when.values()[0] || '-', 'Descripción': v('message')
+      })
+    });
+    const r = await res.json();
+    if (!res.ok || String(r.success) !== 'true') throw new Error(r.message || res.status);
+    avisar('Solicitud enviada', `Gracias, ${v('name')}. Le responderemos a ${v('email')}.`);
+    ['name', 'email', 'company', 'phone', 'message'].forEach(k => form.elements[k].value = '');
+    cnt.textContent = '0/1500'; consent.checked = false;
+  } catch (err) {
+    /* no se pudo enviar: los datos se quedan en el formulario y se ofrece el correo */
+    console.warn('Formulario:', err.message);
+    avisar('No pudimos enviar su solicitud', 'Sus datos siguen aquí. Inténtelo de nuevo o ', true);
+    const a = document.createElement('a'); a.href = href; a.textContent = 'envíela desde su correo';
+    ok.append(a, '.');
+  } finally {
+    clearTimeout(reloj); boton.disabled = false; boton.textContent = 'Enviar solicitud';
+  }
 });
 }
 
