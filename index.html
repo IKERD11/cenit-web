@@ -100,7 +100,11 @@ a{color:inherit}
 .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;opacity:.999;outline:0}
 /* marco blanco encima de las cuatro orillas */
 .vid .cuadro::after{content:"";position:absolute;inset:-3px;border:6px solid var(--bg);pointer-events:none}
-.vid video:fullscreen{object-fit:contain;opacity:1}
+/* pantalla completa: la del navegador o, si no la permite, ocupando toda la ventana */
+.vid.amplio{position:fixed;inset:0;z-index:9999;width:auto;max-width:none;margin:0;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transform:none!important;opacity:1!important;--an:min(100vw,(100vh - 72px)*1.776);--an:min(100vw,(100dvh - 72px)*1.776)}
+.vid.amplio .cuadro{position:relative;inset:auto;flex:none;width:var(--an);aspect-ratio:1776/1000}
+.vid.amplio .vbar{position:static;flex:none;width:min(var(--an),100vw - 32px)}
+.sinscroll{overflow:hidden}
 .vplay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:clamp(16px,3vw,32px);border:0;background:none;cursor:pointer}
 .vplay span{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 24px;border-radius:4px;background:var(--navy);color:#fff;font:600 15px "Inter",sans-serif;transition:background .3s}
 .vplay:hover span{background:var(--acc)}
@@ -136,13 +140,10 @@ h2.rv.in .w>i{transform:none}
 .sn{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;background:none;border:0;padding:0 4px;cursor:pointer;font:600 14px/1.3 "Montserrat",sans-serif;color:var(--mute);text-align:center;transition:color .4s}
 .sn .ic{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--ink);transition:background .45s,border-color .45s,color .45s,transform .5s var(--ease),box-shadow .45s}
 .sn .ic>svg{width:26px;height:26px}
-.sn .tmr{position:absolute;inset:-7px;width:70px;height:70px;transform:rotate(-90deg);pointer-events:none}
-.sn .tmr circle{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
 .sn:hover .ic{border-color:var(--acc);transform:translateY(-3px)}
 .sn.done .ic{border-color:var(--acc);color:var(--acc)}
 .sn.on{color:var(--ink)}
 .sn.on .ic{background:var(--navy);border-color:var(--navy);color:#fff;transform:scale(1.08);box-shadow:0 14px 30px -14px rgba(15,26,46,.6)}
-.sflow.cyc .sn.on .tmr circle{opacity:1;animation:sdraw var(--dur,5s) linear forwards}
 @keyframes sdraw{to{stroke-dashoffset:0}}
 .stage{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:clamp(28px,4vw,64px);align-items:center;padding:clamp(28px,4vw,48px) clamp(22px,4vw,48px);min-height:250px;background:linear-gradient(180deg,var(--soft),#fff)}
 .stl,.mf{transition:opacity .3s ease,transform .45s var(--ease)}
@@ -186,7 +187,6 @@ h2.rv.in .w>i{transform:none}
 @media(max-width:520px){
 .sn{font-size:12.5px;gap:10px}
 .sn .ic{width:48px;height:48px}
-.sn .tmr{inset:-6px;width:60px;height:60px}
 .sn .ic>svg{width:22px;height:22px}
 .chips{justify-content:flex-start}
 .chip{font-size:13px}
@@ -586,7 +586,7 @@ footer{background:#0b1424;color:#9aa5b8}
       <p class="rv">En qué creemos y cómo le acompañamos, en poco más de un minuto.</p>
     </div>
     <div class="vid rv">
-      <div class="cuadro"><video id="vid" preload="none" playsinline poster="media/cenit-presentacion.jpg" aria-label="Video de presentación de CÉNIT, con subtítulos">
+      <div class="cuadro"><video id="vid" preload="none" playsinline disableremoteplayback poster="media/cenit-presentacion.jpg" aria-label="Video de presentación de CÉNIT, con subtítulos">
         <source src="media/cenit-presentacion.mp4" type="video/mp4">
       </video></div>
       <button type="button" class="vplay" id="vplay" aria-label="Reproducir el video con sonido"><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>Ver con sonido</span></button>
@@ -594,7 +594,7 @@ footer{background:#0b1424;color:#9aa5b8}
         <button type="button" id="vpausa" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5v14M16 5v14"/><path class="on" d="M7 4l13 8-13 8z"/></svg></button>
         <input type="range" id="vavance" min="0" max="1000" value="0" aria-label="Avance del video">
         <button type="button" id="vmudo" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="off" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="on" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-        <button type="button" id="vpantalla" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+        <button type="button" id="vpantalla" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
     </div>
   </div>
@@ -857,9 +857,8 @@ const services = [
       <g class="mk"><g class="a" style="--d:1s"><path d="M250 18V158" stroke="${A}" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="232" y="2" width="36" height="16" rx="8" fill="${A}"/><text class="w" x="250" y="14" text-anchor="middle" style="font-size:10.5px">Hoy</text></g></g>`)
   };
   const tick = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
-  box.style.setProperty('--dur', DUR + 'ms');
   box.innerHTML = `<div class="rail" role="tablist" aria-label="Servicios"><span class="ln" aria-hidden="true"><i></i><b></b></span>${services.map(([k, t], i) =>
-    `<button type="button" class="sn" role="tab" id="sn-${i}" aria-controls="stage" aria-selected="false"><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true">${icon[k]}</svg><svg class="tmr" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="33" pathLength="1"/></svg></span>${t}</button>`).join('')}</div>
+    `<button type="button" class="sn" role="tab" id="sn-${i}" aria-controls="stage" aria-selected="false"><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true">${icon[k]}</svg></span>${t}</button>`).join('')}</div>
   <div class="stage" id="stage" role="tabpanel" aria-live="polite"><div class="stl"><h3 id="st-t"></h3><p id="st-d"></p><a class="more" href="#contacto">Solicitar información</a></div><div class="mf" id="mf"></div></div>`;
   const nodes = [...box.querySelectorAll('.sn')], stage = box.querySelector('.stage'), mf = box.querySelector('#mf'), fill = box.querySelector('.ln i');
   let cur = -1, timer = null, auto = !still, swT = null;
@@ -875,7 +874,6 @@ const services = [
     const first = cur < 0; cur = i;
     nodes.forEach((n, j) => { n.classList.toggle('on', j === i); n.classList.toggle('done', j < i); n.setAttribute('aria-selected', j === i); n.tabIndex = j === i ? 0 : -1; });
     fill.style.setProperty('--p', i / (nodes.length - 1));
-    if (box.classList.contains('cyc')) { const r = nodes[i].querySelector('.tmr circle'); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; }
     clearTimeout(swT);
     if (first || still) paint(i);
     else { stage.classList.add('sw'); swT = setTimeout(() => { paint(i); stage.classList.remove('sw'); }, 260); }
@@ -937,7 +935,7 @@ const build = sc => {
     sc.outs.forEach((t, i) => f += `<g class="nd" id="n-o${i}" style="--k:${i + 4}"><rect x="410" y="${Y[i] - 19}" width="146" height="38" rx="5"/>${lines(t, 483, Y[i])}<circle class="ck" cx="556" cy="${Y[i] - 19}" r="7" fill="#c9d0db"/><path class="ck" d="M552.5 ${Y[i] - 19} l2.4 2.4 4-4.6" fill="none" stroke="#0f1a2e" stroke-width="1.6"/></g>`);
     f += hub(280, 125);
   } else {
-    flow.setAttribute('viewBox', '-4 -10 368 430');
+    flow.setAttribute('viewBox', '-8 -10 376 430');
     const X = [58, 180, 302];
     sc.ins.forEach((t, i) => f += `<path class="wire" id="w-i${i}" d="M${X[i]} 52 C ${X[i]} 110, 180 112, 180 164"/>`);
     sc.outs.forEach((t, i) => f += `<path class="wire" id="w-o${i}" d="M180 240 C 180 290, ${X[i]} 292, ${X[i]} 352"/>`);
@@ -976,11 +974,13 @@ const play = async () => {
     const s = sc.steps[i];
     lis.forEach((li, j) => { li.classList.toggle('done', j < i); li.classList.toggle('on', j === i); });
     setTabProgress(i / n);
-    if (s.in) {
-      s.in.forEach(k => { $(`n-i${k}`).classList.add('on'); $(`w-i${k}`).classList.add('on'); });
-      await Promise.all(s.in.map(k => pulse(`w-i${k}`, 1000, my)));
+    /* uno por uno: el siguiente sale cuando el anterior ya llego al logo */
+    for (const k of s.in || []) {
+      $(`n-i${k}`).classList.add('on'); $(`w-i${k}`).classList.add('on');
+      await pulse(`w-i${k}`, 950, my);
       if (!alive()) return;
-      s.in.forEach(k => { $(`n-i${k}`).classList.replace('on', 'done'); $(`w-i${k}`).classList.remove('on'); });
+      $(`n-i${k}`).classList.replace('on', 'done'); $(`w-i${k}`).classList.remove('on');
+      await wait(160); if (!alive()) return;
     }
     if (s.hub) { $('hub').classList.add('on'); await wait(1100); if (!alive()) return; $('hub').classList.remove('on'); }
     if (s.out != null) {
@@ -1238,7 +1238,7 @@ form.addEventListener('submit', e => {
   const alternar = () => v.paused ? v.play().catch(() => {}) : v.pause();
   const estado = () => { pausa.toggleAttribute('data-on', v.paused); pausa.setAttribute('aria-label', v.paused ? 'Reproducir' : 'Pausar'); };
   b.addEventListener('click', () => { b.hidden = true; bar.hidden = false; alternar(); pausa.focus({ preventScroll: true }); });
-  v.addEventListener('click', () => { if (!v.controls) alternar(); });
+  v.addEventListener('click', alternar);
   pausa.addEventListener('click', alternar);
   v.addEventListener('play', estado);
   v.addEventListener('pause', estado);
@@ -1246,9 +1246,24 @@ form.addEventListener('submit', e => {
   avance.addEventListener('input', () => { if (v.duration) v.currentTime = avance.value / 1000 * v.duration; });
   mudo.addEventListener('click', () => { v.muted = !v.muted; });
   v.addEventListener('volumechange', () => { mudo.toggleAttribute('data-on', v.muted); mudo.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Silenciar'); });
-  $v('vpantalla').addEventListener('click', () => v.requestFullscreen ? v.requestFullscreen().catch(() => {}) : v.webkitEnterFullscreen && v.webkitEnterFullscreen());
-  document.addEventListener('fullscreenchange', () => { v.controls = document.fullscreenElement === v; });
-  v.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); v.load(); avance.value = 0; bar.hidden = true; b.hidden = false; });
+  const caja = v.closest('.vid'), pantalla = $v('vpantalla'); let altura = 0;
+  const ampliar = si => {
+    if (si === caja.classList.contains('amplio')) return;
+    if (si) { altura = scrollY; caja.parentNode.style.minHeight = caja.parentNode.offsetHeight + 'px'; }      // guarda el sitio para que la pagina no brinque
+    caja.classList.toggle('amplio', si); document.documentElement.classList.toggle('sinscroll', si);
+    pantalla.toggleAttribute('data-on', si); pantalla.setAttribute('aria-label', si ? 'Salir de pantalla completa' : 'Pantalla completa');
+    if (!si) { caja.parentNode.style.minHeight = ''; scrollTo({ top: altura, behavior: 'instant' }); }
+  };
+  const salir = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ampliar(false); };
+  pantalla.addEventListener('click', () => {
+    if (caja.classList.contains('amplio')) return salir();
+    if (!caja.requestFullscreen && v.webkitEnterFullscreen) return v.webkitEnterFullscreen();      // iPhone: reproductor del sistema
+    ampliar(true);
+    if (caja.requestFullscreen) caja.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) ampliar(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && caja.classList.contains('amplio')) salir(); });
+  v.addEventListener('ended', () => { salir(); v.load(); avance.value = 0; bar.hidden = true; b.hidden = false; });
 }
 </script>
 </body>
