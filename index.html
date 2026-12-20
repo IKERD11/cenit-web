@@ -93,6 +93,28 @@ a{color:inherit}
 .base div+div{padding-left:16px;border-left:1px solid rgba(201,208,219,.16)}
 .base b{display:block;color:#fff;font:600 15px "Montserrat",sans-serif;margin-bottom:2px}
 
+/* video de presentacion */
+.vid{position:relative;max-width:1040px;margin:0 auto;aspect-ratio:1776/1000;background:#fff}
+.vid .cuadro{position:absolute;inset:0;background:#fff}
+/* opacidad .999: el navegador mezcla el video con la pagina en vez de mandarlo aparte a la pantalla, que es lo que dejaba una linea oscura en las orillas */
+.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;opacity:.999;outline:0}
+/* marco blanco encima de las cuatro orillas */
+.vid .cuadro::after{content:"";position:absolute;inset:-3px;border:6px solid var(--bg);pointer-events:none}
+.vid video:fullscreen{object-fit:contain;opacity:1}
+.vplay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:clamp(16px,3vw,32px);border:0;background:none;cursor:pointer}
+.vplay span{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 24px;border-radius:4px;background:var(--navy);color:#fff;font:600 15px "Inter",sans-serif;transition:background .3s}
+.vplay:hover span{background:var(--acc)}
+.vplay:focus-visible{outline:2px solid var(--acc);outline-offset:-6px}
+.vplay svg{width:14px;height:14px}
+.vplay[hidden],.vbar[hidden]{display:none}
+.vbar{position:absolute;top:100%;left:0;right:0;display:flex;align-items:center;gap:8px;padding-top:8px;color:var(--navy)}
+.vbar button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:none;color:inherit;cursor:pointer;transition:color .3s}
+.vbar button:hover{color:var(--acc)}
+.vbar button:focus-visible,.vbar input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vbar [data-on] .off,.vbar button:not([data-on]) .on{display:none}
+.vbar input{flex:1;min-width:0;height:24px;margin:0;accent-color:var(--navy);cursor:pointer}
+
 /* word reveal */
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .w>i{display:inline-block;font-style:normal;transform:translateY(110%);transition:transform 1s var(--ease);transition-delay:calc(var(--i)*55ms)}
@@ -557,6 +579,27 @@ footer{background:#0b1424;color:#9aa5b8}
   </div>
 </section>
 
+<section class="band" id="presentacion">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="rv">Conozca CÉNIT</h2>
+      <p class="rv">En qué creemos y cómo le acompañamos, en poco más de un minuto.</p>
+    </div>
+    <div class="vid rv">
+      <div class="cuadro"><video id="vid" preload="none" playsinline poster="media/cenit-presentacion.jpg" aria-label="Video de presentación de CÉNIT, con subtítulos">
+        <source src="media/cenit-presentacion.mp4" type="video/mp4">
+      </video></div>
+      <button type="button" class="vplay" id="vplay" aria-label="Reproducir el video con sonido"><span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>Ver con sonido</span></button>
+      <div class="vbar" id="vbar" hidden>
+        <button type="button" id="vpausa" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5v14M16 5v14"/><path class="on" d="M7 4l13 8-13 8z"/></svg></button>
+        <input type="range" id="vavance" min="0" max="1000" value="0" aria-label="Avance del video">
+        <button type="button" id="vmudo" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="off" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="on" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+        <button type="button" id="vpantalla" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="servicios">
   <div class="wrap">
     <div class="head">
@@ -997,15 +1040,25 @@ document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
 /* nav + method progress */
 const nav = document.getElementById('nav'), route = document.getElementById('route'), steps = [...route.querySelectorAll('.st')];
 const htxt = document.getElementById('htxt'), embSvg = document.getElementById('emb'), totop = document.getElementById('totop');
+/* tope del efecto de profundidad: que el logo nunca alcance los textos de abajo (8px son del puntero) */
+let topeLogo = 0, topeTexto = 0;
+const medirPortada = () => {
+  const emb = embSvg.parentNode.getBoundingClientRect(), base = document.querySelector('.hero .base').getBoundingClientRect();
+  topeLogo = Math.max(0, base.top - emb.bottom - 16);
+  topeTexto = matchMedia('(max-width:900px)').matches ? 12 : Infinity;
+};
+medirPortada();
+addEventListener('load', medirPortada);
+addEventListener('resize', medirPortada);
 const onScroll = () => {
   const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
   nav.classList.toggle('on', y > 30);
   nav.style.setProperty('--sp', max > 0 ? y / max : 0);
   totop.classList.toggle('on', y > innerHeight * .8);
   if (!still && y < innerHeight * 1.2) {
-    htxt.style.transform = `translateY(${y * .18}px)`;
+    htxt.style.transform = `translateY(${Math.min(y * .18, topeTexto)}px)`;
     htxt.style.opacity = Math.max(0, 1 - y / (innerHeight * .75));
-    embSvg.style.setProperty('--sy', `${y * .1}px`);
+    embSvg.style.setProperty('--sy', `${Math.min(y * .1, topeLogo)}px`);
   }
   const r = route.getBoundingClientRect();
   const p = Math.min(Math.max((innerHeight * .7 - r.top) / r.height, 0), 1);
@@ -1177,6 +1230,25 @@ form.addEventListener('submit', e => {
   ok.classList.add('show');
   try { location.href = href; } catch (_) {}
 });
+}
+
+/* video de presentacion: arranca solo cuando lo piden; al terminar vuelve a la portada */
+{
+  const $v = id => document.getElementById(id), v = $v('vid'), b = $v('vplay'), bar = $v('vbar'), pausa = $v('vpausa'), avance = $v('vavance'), mudo = $v('vmudo');
+  const alternar = () => v.paused ? v.play().catch(() => {}) : v.pause();
+  const estado = () => { pausa.toggleAttribute('data-on', v.paused); pausa.setAttribute('aria-label', v.paused ? 'Reproducir' : 'Pausar'); };
+  b.addEventListener('click', () => { b.hidden = true; bar.hidden = false; alternar(); pausa.focus({ preventScroll: true }); });
+  v.addEventListener('click', () => { if (!v.controls) alternar(); });
+  pausa.addEventListener('click', alternar);
+  v.addEventListener('play', estado);
+  v.addEventListener('pause', estado);
+  v.addEventListener('timeupdate', () => { if (v.duration) avance.value = v.currentTime / v.duration * 1000; });
+  avance.addEventListener('input', () => { if (v.duration) v.currentTime = avance.value / 1000 * v.duration; });
+  mudo.addEventListener('click', () => { v.muted = !v.muted; });
+  v.addEventListener('volumechange', () => { mudo.toggleAttribute('data-on', v.muted); mudo.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Silenciar'); });
+  $v('vpantalla').addEventListener('click', () => v.requestFullscreen ? v.requestFullscreen().catch(() => {}) : v.webkitEnterFullscreen && v.webkitEnterFullscreen());
+  document.addEventListener('fullscreenchange', () => { v.controls = document.fullscreenElement === v; });
+  v.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); v.load(); avance.value = 0; bar.hidden = true; b.hidden = false; });
 }
 </script>
 </body>
