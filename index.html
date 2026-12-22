@@ -726,8 +726,8 @@ footer{background:#0b1424;color:#9aa5b8}
   <div class="wrap">
     <div class="hg">
       <div class="htxt" id="htxt">
-        <h1 class="split">Su negocio en su punto más alto</h1>
-        <p class="lead rise" style="animation-delay:.3s">Páginas web y automatización para empresas, negocios y emprendedores.</p>
+        <h1 class="split">Llevemos su&nbsp;Proyecto a&nbsp;lo&nbsp;Más&nbsp;Alto</h1>
+        <p class="lead rise" style="animation-delay:.3s">Soluciones digitales eficientes que simplifican su trabajo y optimizan su tiempo.</p>
         <div class="acts rise" style="animation-delay:.5s">
           <a class="btn light" href="#contacto">Solicitar una propuesta</a>
           <a class="btn ghost" href="#servicios">Conocer servicios</a>
@@ -973,7 +973,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* split headings into words for the reveal */
 document.querySelectorAll('h1.split, h2.rv').forEach(h => {
-  h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><i style="--i:${i}">${w}</i></span>`).join(' ');
+  h.innerHTML = h.textContent.trim().split(/[^\S\u00a0]+/).map((w, i) => `<span class="w"><i style="--i:${i}">${w}</i></span>`).join(' ');
 });
 document.getElementById('yr').textContent = new Date().getFullYear();
 
