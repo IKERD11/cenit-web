@@ -309,8 +309,9 @@ h2.rv.in .w>i{transform:none}
 .dev.b{left:290px;z-index:1;border-radius:12px 36px 36px 12px;transform-origin:left center;transform:rotateY(-178deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dev.b::after{content:"";position:absolute;right:-2px;top:16%;width:2px;height:11%;border-radius:0 2px 2px 0;background:#3d4452}
 .duo.open:not(.narrow) .screen::after{opacity:0}
-.duo::before{content:"";position:absolute;inset:0;border-radius:38px;box-shadow:0 44px 80px -38px rgba(15,26,46,.55),0 16px 30px -20px rgba(15,26,46,.3);opacity:0;transition:opacity .6s ease .4s;pointer-events:none}
-.duo.open:not(.narrow)::before{opacity:1}
+.duo::before{content:"";position:absolute;inset:0;border-radius:38px;box-shadow:0 44px 80px -38px rgba(15,26,46,.55),0 16px 30px -20px rgba(15,26,46,.3);opacity:0;transition:opacity .12s ease;pointer-events:none}
+.duo.open:not(.narrow)::before{opacity:1;transition:opacity .6s ease .4s}
+.duo.open.shut:not(.narrow)::before{opacity:0;transition:opacity .2s ease}
 .duo.open:not(.narrow) .dev{box-shadow:inset 0 0 0 .6px rgba(255,255,255,.18)}
 .duo.open .dev.a{transform:none;border-radius:38px 0 0 38px;padding-right:0}
 .duo.open .dev.b{transform:none;border-radius:0 38px 38px 0;padding-left:0}
@@ -371,8 +372,8 @@ h2.rv.in .w>i{transform:none}
 .fin p{font-size:15px;line-height:1.65;color:#4f5a6d;max-width:440px;margin:0}
 .fin .xbtn{padding:8px 14px;font-size:13px}
 .duo.narrow .full{display:none}
-/* the inner half vanishes as it folds back, so nothing lingers beside the cover */
-.duo:not(.narrow) .dev.b{opacity:0;transition:transform 1.1s var(--ease),border-radius .6s var(--ease),opacity .3s ease}
+/* the inner half stays solid while it folds and is gone once it is edge-on: never a see-through ghost beside the cover */
+.duo:not(.narrow) .dev.b{opacity:0;transition:transform 1.1s var(--ease),border-radius .6s var(--ease),opacity 0s .4s}
 .duo.open:not(.narrow) .dev.b{opacity:1;transition:transform 1.1s var(--ease),border-radius .6s var(--ease),opacity .15s ease}
 /* cover camera: only while folded */
 .cam{position:absolute;top:11px;left:22px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3446 0 22%,#05070d 45%);box-shadow:0 0 0 1.5px #0b0e14;z-index:7;transition:opacity .25s ease}
@@ -389,14 +390,24 @@ h2.rv.in .w>i{transform:none}
 .duo.open .dev.a .home{opacity:0}
 .sbar>*{transition:opacity .4s}
 .duo.open:not(.narrow) .dev.a .sbar>*{opacity:0}
-/* narrow screens: the answer screen slides over the cover */
+/* narrow screens: the phone stays still; the answer slides inside its screen, always opaque and clipped by the frame */
 .duo.narrow,.duo.narrow.open{--w:min(290px,84vw)}
 .duo.narrow .dev{width:100%}
-.duo.narrow .dev.a,.duo.narrow.open .dev.a{transform:none;border-radius:36px 12px 12px 36px}
-.duo.narrow .dev.b{left:0;z-index:3;border-radius:36px 12px 12px 36px;transform:translateX(105%);opacity:0;backface-visibility:visible;transition:transform .6s var(--ease),opacity .4s}
-.duo.narrow.open .dev.b{transform:none;opacity:1;border-radius:36px 12px 12px 36px}
-.duo.narrow .dev.b .screen,.duo.narrow.open .dev.b .screen{border-radius:33px 9px 9px 33px;border-left-width:4px}
-.duo.narrow.open .dev.a,.duo.narrow.open .dev.b{padding:3px}
+.duo.narrow .dev.a,.duo.narrow.open .dev.a{transform:none;border-radius:36px 12px 12px 36px;padding:3px}
+.duo.narrow .dev.a .screen,.duo.narrow.open .dev.a .screen{border-radius:33px 9px 9px 33px;border-right-width:4px}
+.duo.narrow .dev.b,.duo.narrow.open .dev.b{left:0;z-index:3;border-radius:36px 12px 12px 36px;padding:3px;transform:none;background:none;box-shadow:none;pointer-events:none;transition:none}
+/* same body open or closed: hinge and camera stay, no side button */
+.duo.narrow.open .spine{opacity:1;visibility:visible;transition:none}
+.duo.narrow.ready .cam{opacity:1}
+.duo.narrow .dev.b .screen,.duo.narrow.open .dev.b .screen{border-radius:33px 9px 9px 33px;border-left-width:4px;border-color:transparent;background:none;transition:none}
+.duo.narrow .dev.b .screen::after,.duo.narrow .dev.a .home{display:none}
+.duo.narrow .dev.b .sbar{visibility:hidden}
+.duo.narrow:not(.ready) .dev.b .home{opacity:0}
+.duo.narrow .dev.b::after{display:none}
+.duo.narrow .views{transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s}
+.duo.narrow .dev.b .views{background:#fff;transform:translateX(100%);visibility:hidden;transition-delay:0s,.5s}
+.duo.narrow.open .dev.b .views{transform:none;visibility:visible;pointer-events:auto;transition-delay:0s}
+.duo.narrow.open .dev.a .views{transform:translateX(-25%);visibility:hidden;transition-delay:0s,.5s}
 @media(max-width:1180px){.fqx{grid-template-columns:minmax(0,1fr)}.fqx .txt{max-width:620px;margin:0 auto;text-align:center}.fqx .intro,.hint{margin-left:auto;margin-right:auto}.hint{justify-content:center}}
 @media(max-width:360px){.fqx .txt .btn{font-size:13.5px;padding:0 16px 0 14px}}
 @media(max-width:640px){.ph-wrap{min-height:0}.js .duo:not(.up){transform:translateX(40px) rotateY(-24deg) scale(.92)}}
@@ -1160,7 +1171,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeAll
   const close = () => {
     if (!phone.classList.contains('open') || phone.classList.contains('shut')) return;
     phone.classList.add('shut');
-    shutT = setTimeout(() => { phone.classList.remove('open', 'shut'); }, still ? 0 : 260);
+    shutT = setTimeout(() => { phone.classList.remove('open', 'shut'); }, still || phone.classList.contains('narrow') ? 0 : 260);
     at = -1; rows.forEach(r => { r.classList.remove('sel'); r.setAttribute('aria-pressed', 'false'); }); };
   const stopDemo = () => { demo = false; clearTimeout(demoT); };
   rows.forEach((b, i) => b.addEventListener('click', () => { stopDemo(); at === i && phone.classList.contains('open') ? close() : show(i); }));
